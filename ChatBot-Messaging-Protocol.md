@@ -14,4 +14,4 @@ The HTTP POST request carries the following request headers:
 
 
 The web client will expect the messaging backend respond the chatbot messaging in plain text (mime: plain/text) format in HTTP response body.
-The message backend can respond plain text contains markdown content and the web client can render the message according to supported markdown specs. More details on supported markdown specs, please check wiki page: 
+The message backend can respond plain text contains markdown content and the web client can render the message according to supported markdown specs. More details on supported markdown specs, please check wiki page: https://github.com/ai4m-p11/data-sharing-portal/wiki/ChatBot-Message-Rendering-Markdown-Support
