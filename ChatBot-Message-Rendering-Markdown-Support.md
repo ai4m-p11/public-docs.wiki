@@ -8,4 +8,4 @@ The chatbot message rendering supports the following spec:
 - [Definition Lists Syntax of php-markdown](https://michelf.ca/projects/php-markdown/extra/#def-list)
 - [Auto turn soft line endings into hard breaks](https://github.com/remarkjs/remark-breaks#when-should-i-use-this)
 - [Extended Table Syntax](https://www.npmjs.com/package/remark-extended-table#user-content-extended-table-syntax)
-- Auto Code Syntax Highlight for various language
+- Auto Code Syntax Highlight for various language via [react-syntax-highlighter](https://github.com/react-syntax-highlighter/react-syntax-highlighter)
