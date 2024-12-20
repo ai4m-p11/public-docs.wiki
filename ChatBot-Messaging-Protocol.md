@@ -134,7 +134,6 @@ The following event types are currently implemented:
      - More, see: https://python.langchain.com/v0.1/docs/modules/agents/how_to/streaming/#other-aproaches 
 - 4> `EVENT_TYPE_COMPLETE_MSG` can be used to emit a complete message
   - The EVENT_TYPE_COMPLETE_MSG events come with the following fields in their data payload:
-     - `id`: an UUID generated on the server side. 
      - `msg`: the message string
 - 5> `EVENT_TYPE_ERROR`: allow a chain to emit an error message to a chatbot client at any time.
   - data fields:
