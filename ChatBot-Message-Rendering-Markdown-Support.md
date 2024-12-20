@@ -79,7 +79,40 @@ Q7X0P3
 ![CleanShot 2024-12-20 at 11 53 39@2x](https://github.com/user-attachments/assets/bb668b59-54af-4336-86b9-eea2d17bad44)
 
 
-- You can optionally supply JS code (run in a [sandbox](https://github.com/nyariv/SandboxJS)) to access supplied protein structure query/manipulate APIs. Here is an example:
+- You can optionally supply JS code (run in a [sandbox](https://github.com/nyariv/SandboxJS)) to access supplied protein structure query/manipulate APIs. 
+- API interface:
+```typescript
+export interface ViewerApiType {
+    query: (
+        queryScript:
+            # support query language are "mol-script" | "pymol" | "vmd" | "jmol"
+            | { expression: string; language: SupportQueryLanguageTypes }
+            | string
+    ) => any;
+    showMessage: (
+        msg: string,
+        title?: string,
+        timeoutMs?: number,
+        key?: string
+    ) => void;
+    highlight: (loci: any) => void;
+    clearHighlight: () => void;
+    select: (loci: any) => void;
+    deselect: (loci: any) => void;
+    deselectAll: () => void;
+    focus: (loci: any) => void;
+    extendFocus: (loci: any) => void;
+    clearFocus: () => void;
+    zoomToLoci: (loci: any) => void;
+    resetCamera: () => void;
+    Script: any;
+    Structure: any;
+    StructureSelection: any;
+    PluginCommands: any;
+}
+```
+
+Here is an example:
 
 ````
 ```protein3dViewer
