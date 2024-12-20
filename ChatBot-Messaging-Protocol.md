@@ -136,13 +136,20 @@ The following event types are currently implemented:
   - The EVENT_TYPE_COMPLETE_MSG events come with the following fields in their data payload:
      - `id`: an UUID generated on the server side. 
      - `msg`: the message string
-- 5> `EVENT_TYPE_SET_CURRENT_ASSISTANT`
+- 5> `EVENT_TYPE_ERROR`: allow a chain to emit an error message to a chatbot client at any time.
+  - data fields:
+    - `error`: (str). a string message of the error.
+  - Most time an assistant chain doesn't have to emit this event manually as any error/exception will be captured by the API server and the `EVENT_TYPE_ERROR` event will be emitted automatically.
+- 6> `EVENT_TYPE_CLOSE`: an event indicates the chain processing is completed. This event doesn't support any data fields.
+  - Assistant chains don't need to emit this event as it will be auto-emitted by the system once the execution of the chain is completed.
+- 7> `EVENT_TYPE_PING`: An automated event used by the system to maintain the streaming HTTP connection. No need to manually emit.
+- 8> `EVENT_TYPE_SET_CURRENT_ASSISTANT`
   - event data comes with the following field:
     - assistant_name: str; When set to empty string, it means auto-match an assistant to serve. when it happens, the chatbot client should indicate the current serving assistant as "auto-match" on the UI. The main router backend should try to determine the best serving assistant based on the question & job description.
       - The chatbot client should always send back the current `assistant_name` (empty string "" if it's on auto-select mode) to the API as part of the request data. At the backend, the `assistant_name` will be supplied as part of input data flow through all processing chains.
-- 6> `EVENT_TYPE_SET_CONVERSATION_DATA`
+- 9> `EVENT_TYPE_SET_CONVERSATION_DATA`
   - event data comes with the following fields:
-    - data: dict; a dictionary of conversation data to be set. This data will be sent back with all future requests.
+    - data: `dict` type; a dictionary of conversation data to be set. This data will be sent back with all future requests.
     - replace: bool; Optional; default: false.
       - When false, the supplied data will be merged into previously set conversation data (if any).
       - When true, the supplied data will replace any existing conversation data.
