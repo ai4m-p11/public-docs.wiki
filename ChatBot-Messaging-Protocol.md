@@ -73,15 +73,17 @@ Once a user inquiry has been routed to an assistant chain, the chain will receiv
 - `chat_history`: (List[Tuple[str, str]]) all message history in this conversation. 
   - each item in the list is a tuple of message role (str; either `human` or `ai) & message content (str)
     -  this data structure is compatible with langchain's message data structure and can be directly passed through as `chat_history` placeholder in langchain prompt.
-- assistant_name: the current serving assistant. when this value presents and is a valid assistant name, the main router will route the request to the nominated assistant directly. Empty string `""` means "auto-select assistant". i.e. router chain will decide which assistant to serve based on question and assistant description.
-- conversation_data: (dict) the conversation data stored by the assistant previously within the same conversation.
+- `assistant_name`: the current serving assistant. when this value presents and is a valid assistant name, the main router will route the request to the nominated assistant directly. Empty string `""` means "auto-select assistant". i.e. router chain will decide which assistant to serve based on question and assistant description.
+- `conversation_data`: (dict) the conversation data stored by the assistant previously within the same conversation.
   - At anytime of the chain processing, we can send a `SET_CONVERSATION_DATA` event message to store any serializable data at the chatbot client. All future requests from the chatbot client should carry this data. See `Messaging Response` section for more details.
+- `output_queue`: (asyncio.Queue[EventMessage]): the output event message queue that allows a chain to emit event messages (described in section `Messaging Response`) anytime during the chain execution. e.g. you can send `EVENT_TYPE_PARTIAL_MSG` & `EVENT_TYPE_PARTIAL_MSG_FINISH` event to stream your response to the user.
+- `command_queue`: (asyncio.Queue[EventMessage]): the external command queue that allows a chain to receive external instruction during the execution. Currently, only [CMD_TYPE_CANCEL](https://github.com/ai4m-p11/data-sharing-portal/blob/f96b180fba2ca7980701e8fb54945b0e781d1f9f/p11-chatbot-server/app/messaging.py#L98) command is implemented, which allow a chain to abort its execution upon request connection disconnection. e.g. The user wants to correct his previous instruction without waiting for the completion of the previous execution.
 
-#### `Messaging Response`
+#### Messaging Response
 
 All chatbot messaging endpoint `v2` or `/` produces an event stream in [Server-sent Event stream format](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#event_stream_format) as the response.
 
-The input data 
+The input data (see Assistant Chains & `input` data section above) will be supplied to the serving assistant chain at the beginning of the chain execution. The `output_queue` field of the input data offers assistant chains an output event message queue facility, which allow an assistant chain to emit any of the following events for one or more times during its execution.
 
 The following event types are currently implemented:
 
