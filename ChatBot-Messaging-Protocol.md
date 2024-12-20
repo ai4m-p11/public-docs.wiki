@@ -136,4 +136,15 @@ The following event types are currently implemented:
   - The EVENT_TYPE_COMPLETE_MSG events come with the following fields in their data payload:
      - `id`: an UUID generated on the server side. 
      - `msg`: the message string
-- 
+- 5> `EVENT_TYPE_SET_CURRENT_ASSISTANT`
+  - event data comes with the following field:
+    - assistant_name: str; When set to empty string, it means auto-match an assistant to serve. when it happens, the chatbot client should indicate the current serving assistant as "auto-match" on the UI. The main router backend should try to determine the best serving assistant based on the question & job description.
+      - The chatbot client should always send back the current `assistant_name` (empty string "" if it's on auto-select mode) to the API as part of the request data. At the backend, the `assistant_name` will be supplied as part of input data flow through all processing chains.
+- 6> `EVENT_TYPE_SET_CONVERSATION_DATA`
+  - event data comes with the following fields:
+    - data: dict; a dictionary of conversation data to be set. This data will be sent back with all future requests.
+    - replace: bool; Optional; default: false.
+      - When false, the supplied data will be merged into previously set conversation data (if any).
+      - When true, the supplied data will replace any existing conversation data.
+  - When a chatbot client receives the `EVENT_TYPE_SET_CONVERSATION_DATA` event, it will store the conversation data (either merge into existing data or replace depending on the optional `replace` field) at clientside and always send it back to serverside for future requests.
+
