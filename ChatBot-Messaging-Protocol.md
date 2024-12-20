@@ -83,7 +83,21 @@ Once a user inquiry has been routed to an assistant chain, the chain will receiv
 
 All chatbot messaging endpoint `v2` or `/` produces an event stream in [Server-sent Event stream format](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#event_stream_format) as the response.
 
-The input data (see Assistant Chains & `input` data section above) will be supplied to the serving assistant chain at the beginning of the chain execution. The `output_queue` field of the input data offers assistant chains an output event message queue facility, which allow an assistant chain to emit any of the following events for one or more times during its execution.
+The input data (see Assistant Chains & `input` data section above) will be supplied to the serving assistant chain at the beginning of the chain execution. The `output_queue` field of the input data offers assistant chains an output event message queue facility, which allows an assistant chain to emit any of the following events one or more times during its execution.
+
+e.g. you can emit an event in your chain like:
+```python
+from messaging import EventMessage, EVENT_TYPE_COMPLETE_MSG
+await input["output_queue"].put(
+  EventMessage(event=EVENT_TYPE_COMPLETE_MSG, data={"msg":"hello?"})
+)
+```
+
+instead of accessing `output_queue` directly, some utility chains/functions are offered for different use cases in [messaging.py](https://github.com/ai4m-p11/data-sharing-portal/blob/main/p11-chatbot-server/app/messaging.py). e.g.:
+- [stream_str_to_event_chain](https://github.com/ai4m-p11/data-sharing-portal/blob/f96b180fba2ca7980701e8fb54945b0e781d1f9f/p11-chatbot-server/app/messaging.py#L169): Convert a string output of upstream chain to a chain outputs a stream of EventMessage objects.
+- [create_send_message_chain](https://github.com/ai4m-p11/data-sharing-portal/blob/f96b180fba2ca7980701e8fb54945b0e781d1f9f/p11-chatbot-server/app/messaging.py#L412): a chain emits `EVENT_TYPE_COMPLETE_MSG` event and pass-through its `input` data.
+- [create_set_current_assistant_message_chain](https://github.com/ai4m-p11/data-sharing-portal/blob/f96b180fba2ca7980701e8fb54945b0e781d1f9f/p11-chatbot-server/app/messaging.py#L432C5-L432C47): a chain emits `SET_CURRENT_ASSISTANT` event and pass-through its `input` data.
+ 
 
 The following event types are currently implemented:
 
@@ -122,3 +136,4 @@ The following event types are currently implemented:
   - The EVENT_TYPE_COMPLETE_MSG events come with the following fields in their data payload:
      - `id`: an UUID generated on the server side. 
      - `msg`: the message string
+- 
