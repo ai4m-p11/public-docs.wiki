@@ -56,7 +56,67 @@ The HTTP POST request carries the following request headers:
 - "x-magda-chat-pathname": the url pathname of the page where user launch the chatbot. you can use this to predict where (e.g. on a particular dataset page or home page etc.) users asked the questions. 
 - "x-magda-chat-search": the url search query part (e.g. ?q=xxxx) of the page where user launch the chatbot. Provide further information of users' action prior to asking questions.
 
-This endpoint produces event stream in [Server-sent Event stream format](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#event_stream_format) same as `/v2` endpoint. For more details see the section `Messaging Response`.
+This endpoint produces an event stream in [Server-sent Event stream format](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#event_stream_format) same as `/v2` endpoint. For more details see the section `Messaging Response`.
+
+#### Assistant Chains & `input` data
+
+Chatbot assistants are implemented as [langchain chains](https://python.langchain.com/api_reference/langchain/chains.html), which are sequences of operations or computations designed to perform a specific task by linking multiple components or steps together. 
+
+Once a user inquiry has been routed to an assistant chain, the chain will receive the `input` data (type: `dict`) with the following fields:
+- `user_id`: (str) The user ID of the user who is asking the question. Optional
+- `user_name`: (str) The user name of the user who is asking the question. Optional
+- `user_email`: (str) The user email of the user who is asking the question. Optional
+- `conversation_id`: (str) The conversation id of the conversation between the user and the chatbot. Compulsory.
+- `pathname`: (str) The pathname of the current page the user is on. Optional
+- `search`: (str) The search query of the current page the user is on. Optional
+- `question`: (str) The user inquiry/question. Compulsory.
+- `chat_history`: (List[Tuple[str, str]]) all message history in this conversation. 
+  - each item in the list is a tuple of message role (str; either `human` or `ai) & message content (str)
+    -  this data structure is compatible with langchain's message data structure and can be directly passed through as `chat_history` placeholder in langchain prompt.
+- assistant_name: the current serving assistant. when this value presents and is a valid assistant name, the main router will route the request to the nominated assistant directly. Empty string `""` means "auto-select assistant". i.e. router chain will decide which assistant to serve based on question and assistant description.
+- conversation_data: (dict) the conversation data stored by the assistant previously within the same conversation.
+  - At anytime of the chain processing, we can send a `SET_CONVERSATION_DATA` event message to store any serializable data at the chatbot client. All future requests from the chatbot client should carry this data. See `Messaging Response` section for more details.
 
 #### `Messaging Response`
 
+All chatbot messaging endpoint `v2` or `/` produces an event stream in [Server-sent Event stream format](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#event_stream_format) as the response.
+
+The input data 
+
+The following event types are currently implemented:
+
+- 1> `EVENT_TYPE_PARTIAL_MSG` & `EVENT_TYPE_PARTIAL_MSG_FINISH` via `stream_str_to_event_chain` Runnable 
+  - stream the last LLM string messaging from the upstream chain
+  - Will emit one or more EVENT_TYPE_PARTIAL_MSG events followed by an EVENT_TYPE_PARTIAL_MSG_FINISH event.
+    - The EVENT_TYPE_PARTIAL_MSG events come with the following fields in their data payload (JSON format):
+      - `id`: an UUID generated on the server side. would be consistent during one round of LLM generation
+      - `msg`: the string content
+    - The EVENT_TYPE_PARTIAL_MSG_FINISH events come with the following fields in their data payload:
+      - `id`: an UUID generated on the server side. would be consistent during one round of LLM generation
+  - You can use the `stream_str_to_event_chain` Runnable to auto-convert the upstream chain to an event stream
+    - It will try its best to get upstream output in a stream fashion.
+    - When it's impossible (e.g. the last LLM messaging ), it will emit a single EVENT_TYPE_PARTIAL_MSG event with the final output, followed by an EVENT_TYPE_PARTIAL_MSG_FINISH event.
+    - Down the line, we should adjust all existing chains to finish their streaming behaviour 
+ - 2> `EVENT_TYPE_AGENT_STEP` & `EVENT_TYPE_AGENT_STEP_FINISH` via `convert_to_agent_step_stream_chain` function. It can convert a chain (e.g. an AgentExecutor) into a chain output event stream
+   - Will emit a stream of `EVENT_TYPE_AGENT_STEP` events followed by an `EVENT_TYPE_AGENT_STEP_FINISH` event.
+   - EVENT_TYPE_AGENT_STEP events contain the intermediate steps data from the agentExecutor.
+     -  The EVENT_TYPE_AGENT_STEP events come with the following fields in their data payload (JSON format):
+       - `id`: an UUID generated on the server side. would be consistent during the whole agent execution
+       - `step`: contains intermediate steps data. More see: https://python.langchain.com/v0.1/docs/modules/agents/how_to/streaming/#stream-intermediate-steps
+   - The EVENT_TYPE_AGENT_STEP_FINISH events come with the following fields in their data payload:
+     - `id`: an UUID generated on the server side. would be consistent during the whole agent execution
+   - You can use the `convert_to_agent_step_stream_chain` Runnable to auto-convert the upstream agent executor to an event stream
+ - 3> `EVENT_TYPE_RUN_LOG` & `EVENT_TYPE_RUN_LOG_FINISH` via `convert_to_run_log_stream_chain` Runnable
+   - Convert a chain to a chain that emits a stream of EVENT_TYPE_RUN_LOG events followed by an EVENT_TYPE_RUN_LOG_FINISH event.
+   - EVENT_TYPE_RUN_LOG events contain RunLog data (at raw max detailed level) collected from all parts of the running chain.
+     - Due to the amount of data we collect, the data will be sent as JSON patches by default. i.e. only differences will be emitted
+     - The EVENT_TYPE_RUN_LOG events come with the following fields in their data payload (JSON format):
+       -  `id`: an UUID generated on the server side. would be consistent during the whole execution
+       - `log`: the log data has two fields:
+         - `patches`: JSON patches
+         - `state`: the latest state of the all logs. By default, this field is turned off due to the amount of traffic 
+     - More, see: https://python.langchain.com/v0.1/docs/modules/agents/how_to/streaming/#other-aproaches 
+- 4> `EVENT_TYPE_COMPLETE_MSG` can be used to emit a complete message
+  - The EVENT_TYPE_COMPLETE_MSG events come with the following fields in their data payload:
+     - `id`: an UUID generated on the server side. 
+     - `msg`: the message string
