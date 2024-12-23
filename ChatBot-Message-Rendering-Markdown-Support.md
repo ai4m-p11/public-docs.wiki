@@ -11,9 +11,9 @@ The chatbot message rendering supports the following spec:
 - Auto Code Syntax Highlight for various language via [react-syntax-highlighter](https://github.com/react-syntax-highlighter/react-syntax-highlighter) & [prismjs](https://prismjs.com/)
   - Supported languages can be found [here](https://prismjs.com/#supported-languages)
 
-#### Other Markdown Extensions Supported in Chat Message
+### Other Markdown Extensions Supported in Chat Message
 
-# GeoSpatial Data on the map
+#### GeoSpatial Data on the map
 - Can render GeoJson data on a map
 - e.g. 
 ````
@@ -68,7 +68,7 @@ The chatbot message rendering supports the following spec:
 ![CleanShot 2024-12-20 at 11 53 04@2x](https://github.com/user-attachments/assets/0da9e8a5-257d-4d1e-a866-1e71e79e4b16)
 
 
-# Show Protein 3D Structure
+#### Show Protein 3D Structure
 
 - Supply [uniprot accession number](https://www.uniprot.org/help/accession_numbers) within the `protein3dViewer` code block to draw the viewer within the chat message. e.g.
 ````
