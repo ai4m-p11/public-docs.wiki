@@ -1,3 +1,8 @@
+* [API endpoints](#api-endpoints)
+* [Messaging Response](#messaging-response)
+* [Expected Chatbot Client Messaging Support & Use Cases](#expected-chatbot-client-messaging-support--use-cases)
+
+
 ## API endpoints
 
 ### `/v2`
