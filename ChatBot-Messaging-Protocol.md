@@ -1,8 +1,6 @@
-### ChatBot Messaging Protocol
+## API endpoints
 
-#### API endpoints
-
-##### `/v2`
+### `/v2`
 
 This is the default endpoint to which chatbot clients should send messaging requests. 
 
@@ -33,14 +31,14 @@ This is the default endpoint to which chatbot clients should send messaging requ
   - [Server-sent Event stream format](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#event_stream_format)
   - See section `Messaging Response` for more details
 
-##### `/v2/assistants`
+### `/v2/assistants`
 
 Retrieves a list of names of all available assistants.
 
 - Request: HTTP `GET` request
 - Response: JSON. `string[]`
 
-##### `/`
+### `/`
 
 This is the obsolete endpoint that offers similar functionalities (not all features are supported) before `/v2` endpoint is implemented. New applications should use this endpoint instead.
 
@@ -79,7 +77,7 @@ Once a user inquiry has been routed to an assistant chain, the chain will receiv
 - `output_queue`: (asyncio.Queue[EventMessage]): the output event message queue that allows a chain to emit event messages (described in section `Messaging Response`) anytime during the chain execution. e.g. you can send `EVENT_TYPE_PARTIAL_MSG` & `EVENT_TYPE_PARTIAL_MSG_FINISH` event to stream your response to the user.
 - `command_queue`: (asyncio.Queue[EventMessage]): the external command queue that allows a chain to receive external instruction during the execution. Currently, only [CMD_TYPE_CANCEL](https://github.com/ai4m-p11/data-sharing-portal/blob/f96b180fba2ca7980701e8fb54945b0e781d1f9f/p11-chatbot-server/app/messaging.py#L98) command is implemented, which allow a chain to abort its execution upon request connection disconnection. e.g. The user wants to correct his previous instruction without waiting for the completion of the previous execution.
 
-#### Messaging Response
+## Messaging Response
 
 All chatbot messaging endpoint `v2` or `/` produces an event stream in [Server-sent Event stream format](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#event_stream_format) as the response.
 
@@ -154,3 +152,44 @@ The following event types are currently implemented:
       - When true, the supplied data will replace any existing conversation data.
   - When a chatbot client receives the `EVENT_TYPE_SET_CONVERSATION_DATA` event, it will store the conversation data (either merge into existing data or replace depending on the optional `replace` field) at clientside and always send it back to serverside for future requests.
 
+## Expected Chatbot Client Messaging Support & Use Cases
+
+- `EVENT_TYPE_PARTIAL_MSG` & `EVENT_TYPE_PARTIAL_MSG_FINISH`: 
+  - Good for simple stream use cases. i.e. stream the final generation results to users to shorten the waiting time before the first response.
+  - A chatbot client should implement the support for this event message type for a better user experience.
+  - Our web UI has implemented the support for this event type.
+- `EVENT_TYPE_AGENT_STEP` & `EVENT_TYPE_AGENT_STEP_FINISH`:
+  - Good for agent-backed chain use cases
+  - the data contains all agent decisions & tools for calling & messaging
+  - A chatbot client should present this type of data to reveal the agent's decision process and improve the credibility of the answer.
+  - Our web UI has implemented the support for this event type.
+- `EVENT_TYPE_RUN_LOG` & `EVENT_TYPE_RUN_LOG_FINISH`
+  - includes all kinds of information from every part of the chain that happens during the execution
+  - Good for debugging/tracking tools which require every detail of the execution.
+  - The chatbot client support for this event type is optional.
+  - Our web UI has not yet implemented support for this event stream type.
+- `EVENT_TYPE_COMPLETE_MSG`
+  - Sending one-off complete (non-streaming) messages to users at any time.
+  - A chatbot client should implement the support for this event message type.
+  - Our web UI has implemented the support for this event type.
+- `EVENT_TYPE_ERROR`
+  - Notify any possible errors that happened during chain execution
+  - A chatbot client should implement the support for this event message type and present the error message properly.
+  - Our web UI has implemented the support for this event type.
+- `EVENT_TYPE_CLOSE`
+  - Indicates the current request processing has been completed and no more events will be sent over. 
+  - It's ready for the chatbot client to send a new user inquiry/request.
+  - A chatbot client should implement the support for this event message type.
+  - Our web UI has implemented the support for this event type.
+- `EVENT_TYPE_PING`
+  - The requirement of [server-sent-event protocol](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events) to keep the connection open before the processing is fully completed.
+  - A chatbot client should implement the support for this event message type.
+  - Our web UI has implemented the support for this event type.
+- `EVENT_TYPE_SET_CURRENT_ASSISTANT`
+  - Allow an assistant chain to express the interest to stay with the user (and processing all future inquiries).
+  - A chatbot client might implement the support for this event message type.
+  - Our web UI has implemented the support for this event type.
+- `EVENT_TYPE_SET_CONVERSATION_DATA`
+  - Allow an assistant chain to store conversation data for future reference
+  - A chatbot client should implement the support for this event message type.
+  - Our web UI has implemented the support for this event type.
