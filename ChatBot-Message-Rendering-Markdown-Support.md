@@ -147,5 +147,16 @@ flowchart TD
 
 ![CleanShot 2024-12-20 at 11 50 11@2x](https://github.com/user-attachments/assets/1d82d3f4-1cdd-4559-a3ed-c83963ef02b0)
 
+Pie chart:
 
+````
+```mermaid
+pie title Pets adopted by volunteers
+    "Dogs" : 386
+    "Cats" : 85
+    "Rats" : 15
+```
+````
+
+![CleanShot 2024-12-23 at 12 01 59@2x](https://github.com/user-attachments/assets/2ef64589-2e14-4ce6-8871-115e42c833a3)
 
