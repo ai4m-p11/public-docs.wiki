@@ -43,7 +43,7 @@ Retrieves a list of names of all available assistants.
 - Request: HTTP `GET` request
 - Response: JSON. `string[]`
 
-### `/`
+### `/` (Obsolete endpoint)
 
 This is the obsolete endpoint that offers similar functionalities (not all features are supported) before `/v2` endpoint is implemented. New applications should use this endpoint instead.
 
