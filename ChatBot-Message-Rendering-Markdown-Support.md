@@ -160,3 +160,37 @@ pie title Pets adopted by volunteers
 
 ![CleanShot 2024-12-23 at 12 01 59@2x](https://github.com/user-attachments/assets/2ef64589-2e14-4ce6-8871-115e42c833a3)
 
+#### EChart 
+
+You can include Echart config options json in code block "```echarts" to render visualisation as part of your message.
+
+e.g.:
+````
+```echarts
+{"legend":{},"tooltip":{"trigger":"axis","showContent":false},"dataset":{"source":[["product","2012","2013","2014","2015","2016","2017"],["Milk Tea",56.5,82.1,88.7,70.1,53.4,85.1],["Matcha Latte",51.1,51.4,55.1,53.3,73.8,68.7],["Cheese Cocoa",40.1,62.2,69.5,36.4,45.2,32.5],["Walnut Brownie",25.2,37.1,41.2,18,33.9,49.1]]},"xAxis":{"type":"category"},"yAxis":{"gridIndex":0},"grid":{"top":"55%"},"series":[{"type":"line","smooth":true,"seriesLayoutBy":"row","emphasis":{"focus":"series"}},{"type":"line","smooth":true,"seriesLayoutBy":"row","emphasis":{"focus":"series"}},{"type":"line","smooth":true,"seriesLayoutBy":"row","emphasis":{"focus":"series"}},{"type":"line","smooth":true,"seriesLayoutBy":"row","emphasis":{"focus":"series"}},{"type":"pie","id":"pie","radius":"30%","center":["50%","25%"],"emphasis":{"focus":"self"},"label":{"formatter":"{b}: {@2012} ({d}%)"},"encode":{"itemName":"product","value":"2012","tooltip":"2012"}}]}
+```
+````
+
+will be rendered as:
+
+![CleanShot 2025-04-04 at 16 11 31@2x](https://github.com/user-attachments/assets/b34322c0-9767-4c7e-a5ae-7bb9bd84e533)
+
+> please note: the content in the code block must be valid JSON.
+
+#### SQL Statement / SQLConsole integration
+
+You can include SQL statetment in code block "```sql" to render SQL statement with "Open in SQL Console button".
+
+e.g.:
+
+````
+```sql
+select * from source(0)
+```
+````
+will be rendered as:
+
+![CleanShot 2025-04-04 at 16 14 11@2x](https://github.com/user-attachments/assets/388ad52d-d244-4dea-bcc0-203156880b97)
+
+Re: SQLConsole, please refer to this quick guide: https://github.com/magda-io/magda/blob/main/docs/docs/sql-console-quick-guide.md
+
