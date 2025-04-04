@@ -160,9 +160,11 @@ pie title Pets adopted by volunteers
 
 ![CleanShot 2024-12-23 at 12 01 59@2x](https://github.com/user-attachments/assets/2ef64589-2e14-4ce6-8871-115e42c833a3)
 
-#### EChart 
+#### [Apache ECharts](https://echarts.apache.org/)
 
 You can include Echart config options json in code block "```echarts" to render visualisation as part of your message.
+
+> You can find echarts config examples here: https://echarts.apache.org/examples/en/index.html
 
 e.g.:
 ````
